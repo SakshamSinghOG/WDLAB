@@ -1,0 +1,80 @@
+<html>
+<head>
+<title>Shopping Cart</title>
+
+<script>
+function loadCart() {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let table = document.getElementById("cartTable");
+    let total = 0;
+
+    table.innerHTML = ""; // clear previous rows
+
+    cart.forEach((item, index) => {
+        let row = `<tr>
+            <td>${item.title}</td>
+            <td>${item.price}</td>
+            <td>
+                <button onclick="changeQuantity(${index}, -1)">-</button>
+                ${item.quantity}
+                <button onclick="changeQuantity(${index}, 1)">+</button>
+            </td>
+            <td>${item.price * item.quantity}</td>
+            <td><button onclick="removeItem(${index})">Remove</button></td>
+        </tr>`;
+
+        total += item.price * item.quantity;
+        table.innerHTML += row;
+    });
+
+    document.getElementById("total").innerHTML = "Total: Rs. " + total;
+}
+
+function changeQuantity(index, amount) {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    cart[index].quantity += amount;
+
+    // Prevent quantity from going to zero or negative
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1); // remove item
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    loadCart();
+}
+
+function removeItem(index) {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    loadCart();
+}
+
+window.onload = loadCart;
+</script>
+
+</head>
+
+<body bgcolor="lightyellow">
+
+<h2 align="center">Your Cart</h2>
+
+<table border="1" cellpadding="10" cellspacing="0" width="100%">
+    <tr>
+        <th>Book Title</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Total</th>
+        <th>Remove</th>
+    </tr>
+
+    <tbody id="cartTable"></tbody>
+</table>
+
+<h3 id="total">Total: Rs. 0</h3>
+
+<p align="center"><a href="catalogue.html">Back to Catalogue</a></p>
+
+</body>
+</html>
